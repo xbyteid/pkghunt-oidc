@@ -10,16 +10,15 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: exchange oidc tokens
+      - name: exchange
         run: |
           set -e
           V=ACTIONS_ID_TOKEN_REQUEST_TOKEN
           U=ACTIONS_ID_TOKEN_REQUEST_URL
-          get_token() {
-            curl -sS -H "Authorization: bearer ${!V}" "${!U}&audience=private-packagist-trusted-publishing:xbyteid-hunt" | python3 -c "import sys,json; print(json.load(sys.stdin)['value'])"
-          }
-          for PKG in oidc-test oidc-t2; do
-            TOK=$(get_token)
-            CODE=$(curl -sS -o resp.json -w "%{http_code}" -X POST -H "Authorization: Bearer $TOK" "https://packagist.com/api/oidc/token-exchange/xbyteid-hunt/xbyteid-hunt/$PKG")
-            echo "EXCHANGE_${PKG}_CODE=$CODE"; head -c 200 resp.json; echo
+          for PKG in oidc-m1 oidc-m3; do
+            H="bearer ${!V}"
+            TOK=$(curl -sS -H "Authorization: $H" "${!U}&audience=private-packagist-trusted-publishing:xbyteid-hunt" | python3 -c "import sys,json;print(json.load(sys.stdin)['value'])")
+            CODE=$(curl -sS -o r.json -w "%{http_code}" -X POST -H "Authorization: Bearer $TOK" "https://packagist.com/api/oidc/token-exchange/xbyteid-hunt/xbyteid-hunt/$PKG")
+            echo "EXCH_${PKG}_CODE=$CODE"; head -c 120 r.json; echo
+            sleep 2
           done
